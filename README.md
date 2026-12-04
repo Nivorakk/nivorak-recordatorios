@@ -44,9 +44,21 @@ Así funciona para quien usa la app:
 
 Cada vez que cambias algo, la app manda a la nube la lista de pendientes y completados (título, prioridad y fechas, **nunca las notas**, que pueden tener información interna). Por eso el mensaje llega aunque el portátil esté apagado. La nube lee los eventos de Outlook: si en la app usas Google Calendar, el mensaje lleva tus recordatorios, pero no los eventos.
 
-| Mensaje de cada mañana | Resumen del domingo |
-| --- | --- |
-| ☀️ **Buenos días. Agenda del viernes 4 de diciembre**<br><br>**📅 Eventos de hoy**<br>• 09:00–09:15 — Daily del equipo · Teams<br>• 13:00–13:30 — Entregar la propuesta comercial al cliente<br>• 16:00–17:00 — Comité de dirección · Sala 2<br><br>**📝 Recordatorios pendientes**<br>🔴 Cerrar el informe de ventas de noviembre<br>🟠 Reunión de seguimiento del proyecto *(lunes 7 de diciembre, 10:00)*<br>🟠 Revisar el contrato del proveedor<br>🟢 Actualizar el procedimiento de facturación | 🗓️ **Resumen de la semana** (lunes 30 de noviembre – domingo 6 de diciembre)<br><br>**✅ Completados**<br><ins>Lunes 30 de noviembre</ins><br>• Planificar los objetivos de diciembre<br><ins>Miércoles 2 de diciembre</ins><br>• Firmar el acuerdo de confidencialidad<br><ins>Jueves 3 de diciembre</ins><br>• Enviar el presupuesto revisado<br><ins>Viernes 4 de diciembre</ins><br>• Entregar la propuesta comercial al cliente<br>• Cerrar el informe de ventas de noviembre<br><br>**📅 Eventos de la semana**<br>• martes 1 de diciembre, 09:30–10:30 — Reunión con el cliente · Teams<br>• jueves 3 de diciembre, 12:00–13:00 — Revisión del presupuesto con Finanzas<br>• viernes 4 de diciembre, 16:00–17:00 — Comité de dirección · Sala 2<br><br>**📝 Pendiente para la semana que viene**<br>🟠 Reunión de seguimiento del proyecto *(lunes 7 de diciembre, 10:00)*<br>🟠 Revisar el contrato del proveedor<br>🟢 Actualizar el procedimiento de facturación<br><br>**🔜 Eventos de la semana que viene**<br>• lunes 7 de diciembre, 10:00–11:00 — Reunión de seguimiento del proyecto<br>• miércoles 9 de diciembre, 09:30–10:30 — Presentación de resultados del trimestre |
+<table>
+<tr><th>Mensaje de cada mañana</th><th>Resumen del domingo</th></tr>
+<tr>
+<td valign="top">
+
+☀️ **Buenos días. Agenda del viernes 4 de diciembre**<br><br>**📅 Eventos de hoy**<br>• 09:00–09:15 — Daily del equipo · Teams<br>• 13:00–13:30 — Entregar la propuesta comercial al cliente<br>• 16:00–17:00 — Comité de dirección · Sala 2<br><br>**📝 Recordatorios pendientes**<br>🔴 Cerrar el informe de ventas de noviembre<br>🟠 Reunión de seguimiento del proyecto *(lunes 7 de diciembre, 10:00)*<br>🟠 Revisar el contrato del proveedor<br>🟢 Actualizar el procedimiento de facturación
+
+</td>
+<td valign="top">
+
+🗓️ **Resumen de la semana** (lunes 30 de noviembre – domingo 6 de diciembre)<br><br>**✅ Completados**<br><ins>Lunes 30 de noviembre</ins><br>• Planificar los objetivos de diciembre<br><ins>Miércoles 2 de diciembre</ins><br>• Firmar el acuerdo de confidencialidad<br><ins>Jueves 3 de diciembre</ins><br>• Enviar el presupuesto revisado<br><ins>Viernes 4 de diciembre</ins><br>• Entregar la propuesta comercial al cliente<br>• Cerrar el informe de ventas de noviembre<br><br>**📅 Eventos de la semana**<br>• martes 1 de diciembre, 09:30–10:30 — Reunión con el cliente · Teams<br>• jueves 3 de diciembre, 12:00–13:00 — Revisión del presupuesto con Finanzas<br>• viernes 4 de diciembre, 16:00–17:00 — Comité de dirección · Sala 2<br><br>**📝 Pendiente para la semana que viene**<br>🟠 Reunión de seguimiento del proyecto *(lunes 7 de diciembre, 10:00)*<br>🟠 Revisar el contrato del proveedor<br>🟢 Actualizar el procedimiento de facturación<br><br>**🔜 Eventos de la semana que viene**<br>• lunes 7 de diciembre, 10:00–11:00 — Reunión de seguimiento del proyecto<br>• miércoles 9 de diciembre, 09:30–10:30 — Presentación de resultados del trimestre
+
+</td>
+</tr>
+</table>
 
 *Ejemplos generados con las funciones reales del Worker (`mensajeDiario` y `mensajeSemanal`) y datos inventados. La propuesta comercial no se repite en pendientes porque ya está en la agenda como evento.*
 
@@ -80,16 +92,15 @@ Cada vez que cambias algo, la app manda a la nube la lista de pendientes y compl
 
 ```mermaid
 flowchart LR
-    App["App de escritorio<br/>C# · WPF"] -- "Microsoft Graph<br/>OAuth 2.0 + PKCE" --> Outlook[("Calendario de Outlook")]
-    App -- "Google Calendar API" --> Google[("Google Calendar")]
-    App -- "HTTPS + clave secreta" --> Worker["Cloudflare Worker<br/>cron cada hora · KV"]
-    Worker -- "Microsoft Graph<br/>(solo lectura)" --> Outlook
-    Worker -- "Bot API" --> Telegram["Telegram"]
+    App["App de escritorio<br/>C# · WPF"] -- "tareas" --> Worker["Cloudflare Worker<br/>cron cada hora"]
+    App -- "reuniones y entregas" --> Cal[("Outlook o<br/>Google Calendar")]
+    Worker -- "lee Outlook" --> Cal
+    Worker -- "8:00 y domingos 19:00" --> Telegram["Bot de Telegram"]
 ```
 
-- **La app** guarda los recordatorios en el portátil y habla directamente con el calendario.
-- **El Worker** de Cloudflare se despierta cada hora, mira la hora de Madrid (así el cambio de hora no le afecta) y decide si toca el aviso diario o el semanal. Lee el calendario con su propio permiso de solo lectura y recibe de la app la lista de pendientes.
-- **Telegram** solo recibe el mensaje final. Las notas de los recordatorios nunca salen del portátil.
+- **La app** guarda las tareas en el portátil y crea las reuniones y entregas en el calendario (Microsoft Graph o Google Calendar API, con OAuth 2.0 + PKCE).
+- **El Worker** de Cloudflare recibe de la app la lista de tareas (por HTTPS y con clave secreta), se despierta cada hora, mira la hora de Madrid (así el cambio de hora no le afecta) y decide si toca el aviso diario o el semanal. Lee Outlook con su propio permiso de solo lectura.
+- **Telegram** solo recibe el mensaje final. Las notas de las tareas nunca se envían a la nube ni a Telegram.
 
 ## Tecnologías
 

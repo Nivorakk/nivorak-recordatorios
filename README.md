@@ -4,24 +4,24 @@
 
 # nivorak recordatorios
 
-**Recordatorios por prioridad para Windows, conectados a tu calendario de Outlook o Google y con un resumen diario en Telegram.**
-
-<a href="https://apps.microsoft.com/detail/9NFSK0N2N1J0"><img src="https://get.microsoft.com/images/es%20dark.svg" width="200" alt="Descargar desde Microsoft Store"></a>
+**App de recordatorios para Windows con una automatización en la nube: cada mañana te manda tu agenda por Telegram y cada domingo, el resumen de la semana.**
 
 ![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512BD4?logo=dotnet&logoColor=white)
 ![WPF](https://img.shields.io/badge/Interfaz-WPF-0C54C2)
 ![Microsoft Graph](https://img.shields.io/badge/Microsoft%20Graph-Outlook%20Calendar-0078D4?logo=microsoftoutlook&logoColor=white)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20KV-F38020?logo=cloudflare&logoColor=white)
 ![Telegram](https://img.shields.io/badge/Telegram-Bot%20API-26A5E4?logo=telegram&logoColor=white)
-![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-MSIX-0078D4)
+![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-MSIX%20privado-0078D4)
 
 </div>
 
 ![Pantalla principal de nivorak recordatorios con tres columnas de prioridad y el panel «Agenda de hoy»](docs/capturas/principal.png)
 
-nivorak es una app de escritorio que hice para organizar mi día: apunto ideas y tareas, las ordeno en tres columnas según lo urgentes que sean y, si tienen fecha y hora, la app crea el evento en mi calendario. Cada mañana me prepara un resumen del día y un pequeño servicio en la nube me lo manda a Telegram, aunque el portátil esté apagado.
+nivorak es una app de escritorio que hice para organizar mi día. Apunto ideas y tareas, las ordeno en tres columnas según lo urgentes que sean y, si tienen fecha y hora, la app crea el evento en mi calendario.
 
-Está publicada en Microsoft Store y es mi primer proyecto completo: interfaz de escritorio, inicio de sesión con OAuth, sincronización con APIs de calendario, un servicio en la nube programado y la publicación en una tienda.
+Lo que la convierte en una **app completa y automatizada** es la parte en la nube. Conectas la app a tu calendario y a Telegram, y a partir de ahí un servicio en Cloudflare trabaja solo: **cada mañana** te manda por Telegram tu agenda del día con todo lo pendiente y **cada domingo a las 19:00**, un resumen de lo que has hecho durante la semana. Funciona aunque el portátil esté apagado.
+
+Es mi primer proyecto completo de principio a fin: interfaz de escritorio, inicio de sesión con OAuth, sincronización con APIs de calendario, un bot de Telegram propio, un servicio programado en la nube y la publicación en Microsoft Store (de forma privada, solo para mi cuenta).
 
 ## Qué hace
 
@@ -29,16 +29,52 @@ Está publicada en Microsoft Store y es mi primer proyecto completo: interfaz de
 - **Calendario integrado:** si le pones fecha, hora y duración, crea el evento en **Outlook** (Microsoft Graph) o en **Google Calendar**, y lo actualiza o lo borra cuando cambias el recordatorio.
 - **Agenda de hoy:** un panel con los eventos del día y, cada mañana, un recordatorio automático con la agenda y lo pendiente, ordenado por urgencia.
 - **Funciona sin conexión:** los cambios se guardan en el portátil y se sincronizan cuando vuelve la red.
-- **Avisos en Telegram:** cada día a las 8:00 la agenda del día y, los domingos a las 19:00, un resumen de la semana.
+- **Automatización en Telegram:** todas las mañanas, tu agenda; los domingos a las 19:00, el resumen de la semana.
 - **Se abre sola** al iniciar sesión en Windows, para que el resumen esté listo al encender el portátil.
 
-## Capturas
+## La automatización: tu agenda en Telegram
 
-| Añadir un recordatorio | Mensaje diario en Telegram |
+Así funciona para quien usa la app:
+
+1. **Conectas la app a tu calendario** de Outlook (o de Google).
+2. **Conectas Telegram.** Los mensajes los envía un bot propio, *Nivorak agenda*, que creé con @BotFather. En la app pegas la clave secreta de la nube y autorizas a la nube a leer tu calendario de Outlook.
+3. **Y ya está.** Un Worker de Cloudflare se despierta cada hora y, cuando toca, te escribe:
+   - **Todas las mañanas a las 8:00:** los eventos del día y los recordatorios pendientes, primero los más urgentes.
+   - **Los domingos a las 19:00:** lo que has completado cada día de la semana, los eventos que has tenido, lo que queda pendiente y los eventos de la semana siguiente.
+
+Cada vez que cambias algo, la app manda a la nube la lista de pendientes y completados (título, prioridad y fechas, **nunca las notas**). Por eso el mensaje llega aunque el portátil esté apagado. La nube lee los eventos de Outlook: si en la app usas Google Calendar, el mensaje lleva tus recordatorios, pero no los eventos.
+
+| Mensaje de cada mañana | Resumen del domingo |
 | --- | --- |
-| <img src="docs/capturas/editor.png" width="420" alt="Ventana para añadir un recordatorio con título, notas, prioridad, fecha, hora y duración"> | ☀️ **Buenos días. Agenda del viernes 4 de diciembre**<br><br>**📅 Eventos de hoy**<br>• 09:30–10:00 — Reunión de equipo · Teams<br>• 12:00–12:45 — Enviar el informe trimestral<br>• 19:00–20:00 — Clase de inglés<br><br>**📝 Recordatorios pendientes**<br>🔴 Pedir cita con el dentista<br>🟠 Preparar la presentación del lunes *(lunes 7 de diciembre, 10:00)*<br>🟠 Pagar la cuota del gimnasio<br>🟢 Ordenar las fotos del viaje |
+| ☀️ **Buenos días. Agenda del viernes 4 de diciembre**<br><br>**📅 Eventos de hoy**<br>• 09:30–10:00 — Reunión de equipo · Teams<br>• 12:00–12:45 — Enviar el informe trimestral<br>• 19:00–20:00 — Clase de inglés<br><br>**📝 Recordatorios pendientes**<br>🔴 Pedir cita con el dentista<br>🟠 Preparar la presentación del lunes *(lunes 7 de diciembre, 10:00)*<br>🟠 Pagar la cuota del gimnasio<br>🟢 Ordenar las fotos del viaje | 🗓️ **Resumen de la semana** (lunes 30 de noviembre – domingo 6 de diciembre)<br><br>**✅ Completados**<br><ins>Lunes 30 de noviembre</ins><br>• Renovar el seguro del coche<br><ins>Miércoles 2 de diciembre</ins><br>• Pedir cita con el dentista<br>• Pagar la cuota del gimnasio<br><ins>Viernes 4 de diciembre</ins><br>• Enviar el informe trimestral<br><br>**📅 Eventos de la semana**<br>• martes 1 de diciembre, 09:30–10:00 — Reunión de equipo<br>• viernes 4 de diciembre, 19:00–20:00 — Clase de inglés<br><br>**📝 Pendiente para la semana que viene**<br>🟠 Preparar la presentación del lunes *(lunes 7 de diciembre, 10:00)*<br>🟢 Ordenar las fotos del viaje<br><br>**🔜 Eventos de la semana que viene**<br>• lunes 7 de diciembre, 10:00–11:00 — Presentación del proyecto |
 
-*Capturas hechas con datos de ejemplo. El mensaje de Telegram lo genera la función real del Worker (`mensajeDiario`) con datos inventados. El informe trimestral no se repite en pendientes porque ya está en la agenda como evento.*
+*Ejemplos generados con las funciones reales del Worker (`mensajeDiario` y `mensajeSemanal`) y datos inventados. El informe trimestral no se repite en pendientes porque ya está en la agenda como evento.*
+
+### El Worker en Cloudflare
+
+![Panel de Cloudflare del Worker nivorak-agenda con un trigger programado y el espacio de nombres KV NIVORAK enlazado](docs/capturas/cloudflare-worker.webp)
+
+*El Worker `nivorak-agenda`: un trigger programado (cron cada hora) y el almacén KV `NIVORAK`, donde guarda los recordatorios que le manda la app y el acceso a Outlook.*
+
+![Métricas del Worker: 43 invocaciones en 24 horas, 1 ms de CPU y 0 errores, con cinco despliegues hechos con Wrangler](docs/capturas/cloudflare-metricas.png)
+
+*En marcha: 43 ejecuciones en las últimas 24 horas y 0 errores. Se despliega desde el terminal con Wrangler.*
+
+### Pensado para no fallar
+
+- **Reintentos:** si Outlook no responde a las 8:00, lo intenta de nuevo cada hora y a las 10:00 envía el mensaje igualmente, con un aviso. El del domingo reintenta hasta las 21:00.
+- **Sin duplicados:** cada envío queda marcado en KV, así que cada mensaje sale una sola vez.
+- **Hora de Madrid:** el cron va en hora UTC, pero el Worker calcula la hora de Madrid, así que el cambio de hora no le afecta.
+- **Sesión siempre viva:** renueva el acceso a Outlook cada 6 horas y, si Microsoft lo retira (por ejemplo, al cambiar la contraseña), te avisa por Telegram.
+- **Datos al día:** si el portátil lleva más de 36 horas sin enviar cambios, el mensaje lo indica.
+- **Mensajes largos:** Telegram admite unos 4.000 caracteres por mensaje; si hace falta, el texto se reparte en varios.
+- **Sin servidores propios:** todo corre en el plan gratuito de Cloudflare Workers.
+
+## La app
+
+<img src="docs/capturas/editor.png" width="420" alt="Ventana para añadir un recordatorio con título, notas, prioridad, fecha, hora y duración">
+
+*Añadir un recordatorio: título, notas, prioridad y, si quieres, fecha, hora y duración para crear el evento en el calendario. Capturas hechas con datos de ejemplo.*
 
 ## Cómo funciona
 
@@ -63,8 +99,8 @@ flowchart LR
 | Calendario | **Microsoft Graph** (Outlook) y **Google Calendar API** | Crear, actualizar y leer eventos. Inicio de sesión con **OAuth 2.0 + PKCE** y redirección a `localhost`. |
 | Seguridad local | **DPAPI** de Windows | Cifra las sesiones y la clave de la nube para el usuario de Windows. |
 | Nube | **Cloudflare Workers**, **KV** y **Cron Triggers** (JavaScript) | Avisos programados aunque el portátil esté apagado. Se despliega con `wrangler`. |
-| Mensajes | **Telegram Bot API** | Envío de los resúmenes diario y semanal. |
-| Publicación | **MSIX** y **Microsoft Store** (Partner Center) | Instalación, actualizaciones automáticas e inicio con Windows (`StartupTask`). |
+| Mensajes | **Telegram Bot API** | Bot propio (*Nivorak agenda*) creado con @BotFather que envía los resúmenes diario y semanal. |
+| Publicación | **MSIX** y **Microsoft Store** (Partner Center) | Distribución privada con instalación, actualizaciones automáticas e inicio con Windows (`StartupTask`). |
 | Pruebas | `node:test` y un programa de pruebas en C# | Lógica de los mensajes y del guardado de datos. |
 
 ### Detalles de los que estoy orgulloso
@@ -118,7 +154,7 @@ Si quieres usar otra carpeta de datos (por ejemplo, para probar sin tocar tus re
 
 ### Primeros pasos
 
-1. Instala la app desde [Microsoft Store](https://apps.microsoft.com/detail/9NFSK0N2N1J0) o compílala como se explica arriba.
+1. Compila la app como se explica arriba. La versión de Microsoft Store es privada, solo para mi cuenta.
 2. Pulsa **Añadir recordatorio**, escribe el título y añade las notas que quieras.
 3. Elige **No corre prisa**, **Urgente** o **Muy urgente**.
 4. Activa la opción de calendario para indicar fecha, hora y duración. Si prefieres dejarlo como recordatorio, guárdalo sin activarla.
@@ -157,14 +193,9 @@ Para conectar Google Calendar, prepara un cliente OAuth de escritorio y elige **
 
 Si el proyecto es externo y está en **Testing**, Google caduca el permiso de renovación a los siete días. Si la app te pide volver a conectar, selecciona el mismo JSON y autoriza de nuevo. [Caducidad de tokens de Google](https://developers.google.com/identity/protocols/oauth2#expiration)
 
-### Avisos en Telegram
+### Conectar Telegram
 
-El Worker de Cloudflare (carpeta `nube`) envía a Telegram, aunque el portátil esté apagado:
-
-- **Cada día a las 8:00 (hora de Madrid):** los eventos de Outlook de hoy y los recordatorios pendientes, primero los más urgentes.
-- **Los domingos a las 19:00:** los recordatorios completados cada día de la semana, los eventos de la semana, lo que queda pendiente y los eventos de la semana siguiente.
-
-En la app, pulsa **Conectar Telegram**, deja la dirección del Worker, pega la clave secreta (`CLAVE_SYNC`) y pulsa **Conectar**. El navegador te pedirá autorizar a la nube a **leer** tu calendario de Outlook; usa la misma cuenta que en la app. Al terminar recibirás en Telegram un avance de la agenda de hoy.
+Los avisos los envía el Worker de Cloudflare de la carpeta `nube` (ver [La automatización](#la-automatización-tu-agenda-en-telegram)). En la app, pulsa **Conectar Telegram**, deja la dirección del Worker, pega la clave secreta (`CLAVE_SYNC`) y pulsa **Conectar**. El navegador te pedirá autorizar a la nube a **leer** tu calendario de Outlook; usa la misma cuenta que en la app. Al terminar recibirás en Telegram un avance de la agenda de hoy.
 
 - La app envía la lista de pendientes y los completados de los últimos 60 días (título, prioridad, fecha y fecha de completado; **nunca las notas**) cada vez que cambia algo. Sin conexión, el botón muestra **Telegram · pendiente** y se reintenta cada 2 minutos, también tras reiniciar.
 - La dirección y la clave se guardan protegidas con DPAPI en `nube.dat`. El acceso de Outlook para la nube no se guarda en el portátil: lo conserva el Worker en su almacén KV y lo renueva solo.

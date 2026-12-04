@@ -1,0 +1,20 @@
+name = "nivorak-agenda"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Una sola tarea programada, cada hora en punto (UTC). El Worker mira la hora de Madrid y decide si toca
+# el aviso diario (8:00) o el semanal (domingo 19:00), así que el cambio de hora no le afecta.
+[triggers]
+crons = ["0 * * * *"]
+
+# Datos públicos del registro de Microsoft (no son secretos).
+[vars]
+MS_CLIENT_ID = "832ccb85-c553-470f-975b-2ec121debd36"
+MS_SCOPE = "https://graph.microsoft.com/Calendars.Read offline_access"
+
+# Sustituye el id por el que te dé: npx wrangler kv namespace create NIVORAK
+[[kv_namespaces]]
+binding = "NIVORAK"
+id = "bae4dca492f74166ba46ae9fdbf802fb"
+
+# Secretos (nunca en este archivo): npx wrangler secret put TELEGRAM_TOKEN | TELEGRAM_CHAT_ID | CLAVE_SYNC

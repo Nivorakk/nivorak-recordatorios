@@ -4,7 +4,7 @@
 
 # nivorak recordatorios
 
-**App de recordatorios para Windows con una automatización en la nube: cada mañana te manda tu agenda por Telegram y cada domingo, el resumen de la semana.**
+**Control de tareas, reuniones y entregas para profesionales y empresas, con una automatización en la nube: cada mañana te manda tu agenda de trabajo por Telegram y cada domingo, el resumen de la semana.**
 
 ![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512BD4?logo=dotnet&logoColor=white)
 ![WPF](https://img.shields.io/badge/Interfaz-WPF-0C54C2)
@@ -17,20 +17,20 @@
 
 ![Pantalla principal de nivorak recordatorios con tres columnas de prioridad y el panel «Agenda de hoy»](docs/capturas/principal.png)
 
-nivorak es una app de escritorio que hice para organizar mi día. Apunto ideas y tareas, las ordeno en tres columnas según lo urgentes que sean y, si tienen fecha y hora, la app crea el evento en mi calendario.
+nivorak es una app de escritorio para llevar el control del trabajo: tareas por hacer, reuniones y entregas. Está pensada para profesionales y negocios: para quien quiere llevar su propio control de todo dentro de la empresa. Apuntas lo que tienes que hacer, lo ordenas en tres columnas según su urgencia y, si tiene fecha y hora (una reunión, una entrega), la app crea el evento en tu calendario de Outlook o de Google.
 
-Lo que la convierte en una **app completa y automatizada** es la parte en la nube. Conectas la app a tu calendario y a Telegram, y a partir de ahí un servicio en Cloudflare trabaja solo: **cada mañana** te manda por Telegram tu agenda del día con todo lo pendiente y **cada domingo a las 19:00**, un resumen de lo que has hecho durante la semana. Funciona aunque el portátil esté apagado.
+Lo que la convierte en una **app completa y automatizada** es la parte en la nube. Conectas la app a tu calendario y a Telegram, y a partir de ahí un servicio en Cloudflare trabaja solo: **cada mañana** te manda por Telegram tus reuniones del día y las tareas pendientes, y **cada domingo a las 19:00**, un resumen de todo lo que has completado durante la semana y de lo que viene. Funciona aunque el portátil esté apagado.
 
 Es mi primer proyecto completo de principio a fin: interfaz de escritorio, inicio de sesión con OAuth, sincronización con APIs de calendario, un bot de Telegram propio, un servicio programado en la nube y la publicación en Microsoft Store (de forma privada, solo para mi cuenta).
 
 ## Qué hace
 
-- **Tres columnas por prioridad:** No corre prisa (turquesa), Urgente (ámbar) y Muy urgente (rosa). Cada recordatorio se puede editar, marcar como hecho o borrar.
-- **Calendario integrado:** si le pones fecha, hora y duración, crea el evento en **Outlook** (Microsoft Graph) o en **Google Calendar**, y lo actualiza o lo borra cuando cambias el recordatorio.
-- **Agenda de hoy:** un panel con los eventos del día y, cada mañana, un recordatorio automático con la agenda y lo pendiente, ordenado por urgencia.
+- **Tareas por prioridad:** tres columnas, No corre prisa (turquesa), Urgente (ámbar) y Muy urgente (rosa), para ver de un vistazo qué hay que atender primero. Cada tarea se puede editar, marcar como hecha o borrar.
+- **Reuniones y entregas en el calendario:** si le pones fecha, hora y duración, crea el evento en **Outlook** (Microsoft Graph) o en **Google Calendar**, y lo actualiza o lo borra cuando cambias la tarea.
+- **Agenda de hoy:** un panel con las reuniones del día y, cada mañana, un resumen automático con la agenda y lo pendiente, ordenado por urgencia.
 - **Funciona sin conexión:** los cambios se guardan en el portátil y se sincronizan cuando vuelve la red.
-- **Automatización en Telegram:** todas las mañanas, tu agenda; los domingos a las 19:00, el resumen de la semana.
-- **Se abre sola** al iniciar sesión en Windows, para que el resumen esté listo al encender el portátil.
+- **Automatización en Telegram:** todas las mañanas, tu agenda de trabajo; los domingos a las 19:00, el resumen de la semana.
+- **Se abre sola** al iniciar sesión en Windows, para que el resumen esté listo al empezar la jornada.
 
 ## La automatización: tu agenda en Telegram
 
@@ -39,16 +39,16 @@ Así funciona para quien usa la app:
 1. **Conectas la app a tu calendario** de Outlook (o de Google).
 2. **Conectas Telegram.** Los mensajes los envía un bot propio, *Nivorak agenda*, que creé con @BotFather. En la app pegas la clave secreta de la nube y autorizas a la nube a leer tu calendario de Outlook.
 3. **Y ya está.** Un Worker de Cloudflare se despierta cada hora y, cuando toca, te escribe:
-   - **Todas las mañanas a las 8:00:** los eventos del día y los recordatorios pendientes, primero los más urgentes.
-   - **Los domingos a las 19:00:** lo que has completado cada día de la semana, los eventos que has tenido, lo que queda pendiente y los eventos de la semana siguiente.
+   - **Todas las mañanas a las 8:00:** las reuniones del día y las tareas pendientes, primero las más urgentes.
+   - **Los domingos a las 19:00:** lo que has completado cada día de la semana, las reuniones que has tenido, lo que queda pendiente y las reuniones de la semana siguiente.
 
-Cada vez que cambias algo, la app manda a la nube la lista de pendientes y completados (título, prioridad y fechas, **nunca las notas**). Por eso el mensaje llega aunque el portátil esté apagado. La nube lee los eventos de Outlook: si en la app usas Google Calendar, el mensaje lleva tus recordatorios, pero no los eventos.
+Cada vez que cambias algo, la app manda a la nube la lista de pendientes y completados (título, prioridad y fechas, **nunca las notas**, que pueden tener información interna). Por eso el mensaje llega aunque el portátil esté apagado. La nube lee los eventos de Outlook: si en la app usas Google Calendar, el mensaje lleva tus recordatorios, pero no los eventos.
 
 | Mensaje de cada mañana | Resumen del domingo |
 | --- | --- |
-| ☀️ **Buenos días. Agenda del viernes 4 de diciembre**<br><br>**📅 Eventos de hoy**<br>• 09:30–10:00 — Reunión de equipo · Teams<br>• 12:00–12:45 — Enviar el informe trimestral<br>• 19:00–20:00 — Clase de inglés<br><br>**📝 Recordatorios pendientes**<br>🔴 Pedir cita con el dentista<br>🟠 Preparar la presentación del lunes *(lunes 7 de diciembre, 10:00)*<br>🟠 Pagar la cuota del gimnasio<br>🟢 Ordenar las fotos del viaje | 🗓️ **Resumen de la semana** (lunes 30 de noviembre – domingo 6 de diciembre)<br><br>**✅ Completados**<br><ins>Lunes 30 de noviembre</ins><br>• Renovar el seguro del coche<br><ins>Miércoles 2 de diciembre</ins><br>• Pedir cita con el dentista<br>• Pagar la cuota del gimnasio<br><ins>Viernes 4 de diciembre</ins><br>• Enviar el informe trimestral<br><br>**📅 Eventos de la semana**<br>• martes 1 de diciembre, 09:30–10:00 — Reunión de equipo<br>• viernes 4 de diciembre, 19:00–20:00 — Clase de inglés<br><br>**📝 Pendiente para la semana que viene**<br>🟠 Preparar la presentación del lunes *(lunes 7 de diciembre, 10:00)*<br>🟢 Ordenar las fotos del viaje<br><br>**🔜 Eventos de la semana que viene**<br>• lunes 7 de diciembre, 10:00–11:00 — Presentación del proyecto |
+| ☀️ **Buenos días. Agenda del viernes 4 de diciembre**<br><br>**📅 Eventos de hoy**<br>• 09:00–09:15 — Daily del equipo · Teams<br>• 13:00–13:30 — Entregar la propuesta comercial al cliente<br>• 16:00–17:00 — Comité de dirección · Sala 2<br><br>**📝 Recordatorios pendientes**<br>🔴 Cerrar el informe de ventas de noviembre<br>🟠 Reunión de seguimiento del proyecto *(lunes 7 de diciembre, 10:00)*<br>🟠 Revisar el contrato del proveedor<br>🟢 Actualizar el procedimiento de facturación | 🗓️ **Resumen de la semana** (lunes 30 de noviembre – domingo 6 de diciembre)<br><br>**✅ Completados**<br><ins>Lunes 30 de noviembre</ins><br>• Planificar los objetivos de diciembre<br><ins>Miércoles 2 de diciembre</ins><br>• Firmar el acuerdo de confidencialidad<br><ins>Jueves 3 de diciembre</ins><br>• Enviar el presupuesto revisado<br><ins>Viernes 4 de diciembre</ins><br>• Entregar la propuesta comercial al cliente<br>• Cerrar el informe de ventas de noviembre<br><br>**📅 Eventos de la semana**<br>• martes 1 de diciembre, 09:30–10:30 — Reunión con el cliente · Teams<br>• jueves 3 de diciembre, 12:00–13:00 — Revisión del presupuesto con Finanzas<br>• viernes 4 de diciembre, 16:00–17:00 — Comité de dirección · Sala 2<br><br>**📝 Pendiente para la semana que viene**<br>🟠 Reunión de seguimiento del proyecto *(lunes 7 de diciembre, 10:00)*<br>🟠 Revisar el contrato del proveedor<br>🟢 Actualizar el procedimiento de facturación<br><br>**🔜 Eventos de la semana que viene**<br>• lunes 7 de diciembre, 10:00–11:00 — Reunión de seguimiento del proyecto<br>• miércoles 9 de diciembre, 09:30–10:30 — Presentación de resultados del trimestre |
 
-*Ejemplos generados con las funciones reales del Worker (`mensajeDiario` y `mensajeSemanal`) y datos inventados. El informe trimestral no se repite en pendientes porque ya está en la agenda como evento.*
+*Ejemplos generados con las funciones reales del Worker (`mensajeDiario` y `mensajeSemanal`) y datos inventados. La propuesta comercial no se repite en pendientes porque ya está en la agenda como evento.*
 
 ### El Worker en Cloudflare
 
@@ -74,7 +74,7 @@ Cada vez que cambias algo, la app manda a la nube la lista de pendientes y compl
 
 <img src="docs/capturas/editor.png" width="420" alt="Ventana para añadir un recordatorio con título, notas, prioridad, fecha, hora y duración">
 
-*Añadir un recordatorio: título, notas, prioridad y, si quieres, fecha, hora y duración para crear el evento en el calendario. Capturas hechas con datos de ejemplo.*
+*Añadir una tarea: título, notas, prioridad y, si es una reunión o una entrega, fecha, hora y duración para crear el evento en el calendario. Capturas hechas con datos de ejemplo.*
 
 ## Cómo funciona
 
